@@ -13,7 +13,8 @@ use pasetors::{Public, public};
 #[derive(Serialize, Deserialize)]
 pub enum PASETORole {
     Admin,
-    Regular,
+    Operator,
+    Viewer,
 }
 
 #[derive(Serialize, Deserialize)]

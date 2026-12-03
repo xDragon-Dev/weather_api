@@ -6,26 +6,42 @@ CREATE TABLE users (
     role user_role NOT NULL
 );
 
-CREATE TABLE nodes (
+CREATE TABLE locations (
     id UUID PRIMARY KEY,
-    continent TEXT NOT NULL,
-    country TEXT NOT NULL,
-    region TEXT NOT NULL,
-    city TEXT NOT NULL,
-    district TEXT NOT NULL,
+    addr TEXT NOT NULL,
     lat FLOAT8 NOT NULL,
-    lon FLOAT8 NOT NULL,
-    alt_m FLOAT4 NOT NULL,
+    lon FLOAT8 NOT NULL
+);
+
+CREATE TABLE stations (
+    id UUID PRIMARY KEY,
+    location_id UUID NOT NULL REFERENCES locations(id),
+    code TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE devices (
+    id UUID PRIMARY KEY,
+    station_id UUID NOT NULL REFERENCES stations(id),
+    serial_number TEXT UNIQUE NOT NULL,
+    firmware_version TEXT,
+    api_key_hash TEXT NOT NULL,
+    status device_status NOT NULL,
+    installed_at TIMESTAMPTZ NOT NULL,
+    retired_at TIMESTAMPTZ,
     last_heartbeat TIMESTAMPTZ
 );
 
 CREATE TABLE logs (
-    temp FLOAT4 NOT NULL,
-    hum FlOAT4 NOT NULL,
-    air_q FlOAT4 NOT NULL,
+    device_id UUID NOT NULL REFERENCES devices(id),
     timestamp TIMESTAMPTZ NOT NULL,
-    node_id UUID NOT NULL REFERENCES nodes(id),
-    PRIMARY KEY (node_id, timestamp)
+    temp FLOAT4 NOT NULL,
+    hum FLOAT4 NOT NULL,
+    air_q FLOAT4 NOT NULL,
+    PRIMARY KEY (device_id, timestamp)
 );
 
-CREATE INDEX logs_idx ON logs(timestamp DESC);
+CREATE INDEX logs_device_time_idx ON logs (device_id, timestamp DESC);
+CREATE INDEX devices_station_idx ON devices (station_id);
+CREATE INDEX stations_location_idx ON stations (location_id);
