@@ -35,7 +35,7 @@ fn strong_password(password: &str) -> Result<(), ValidationError> {
 }
 
 #[derive(Serialize, Deserialize, Validate)]
-pub struct RegisterRequest {
+pub struct RegisterReq {
     #[validate(regex(path = *USERNAME_REGEX, message = "Invlaid Username"))]
     pub name: String,
     #[validate(email(message = "Invalid email"))]
@@ -47,7 +47,7 @@ pub struct RegisterRequest {
 }
 
 #[derive(Deserialize, Validate)]
-pub struct CreateUserRequest {
+pub struct CreateUserReq {
     #[validate(regex(path = *USERNAME_REGEX, message = "Invalid username"))]
     pub name: String,
     #[validate(email(message = "Invalid email"))]
@@ -60,15 +60,17 @@ pub struct CreateUserRequest {
 }
 
 #[derive(Validate, Deserialize)]
-pub struct LoginRequest {
-    #[validate(email(message = "Invalid email"))]
-    pub email: String,
+pub struct LoginReq {
+    pub identifier: String,
+    #[validate(length(min = 1, message = "Password is required"))]
     pub password: String,
 }
 
-#[derive(Deserialize)]
-pub struct WeatherRequest {
+#[derive(Debug, Deserialize, Validate)]
+pub struct NearestStationReq {
+    #[validate(range(min = -90.0, max = 90.0, message = "Invalid latitude"))]
     pub lat: f64,
+    #[validate(range(min = -180.0, max = 180.0, message = "Invalid longitude"))]
     pub lon: f64,
 }
 
@@ -80,7 +82,7 @@ pub enum DateRange {
     All,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ExportFormat {
     Csv,
@@ -107,20 +109,19 @@ impl ExportFormat {
 }
 
 #[derive(Deserialize)]
-pub struct ExportLogsRequest {
-    pub station_id: Uuid,
+pub struct ExportLogsReq {
     pub date_range: DateRange,
     pub format: ExportFormat,
 }
 
 #[derive(Deserialize)]
-pub struct RegisterLogRequest {
+pub struct RegisterLogReq {
     pub temp: f32,
     pub hum: f32,
     pub air_q: f32,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct StationInfo {
     pub id: Uuid,
     pub code: String,
@@ -129,38 +130,15 @@ pub struct StationInfo {
     pub location: crate::sql_types::Location,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 pub struct WeatherReport {
     pub station: StationInfo,
     //Log sirve tanto para sqlx_row como http_response
     pub logs: Vec<crate::sql_types::Log>,
 }
 
-/*
-CREATE TABLE locations (
-    id UUID PRIMARY KEY,
-    house_number TEXT NOT NULL,
-    road TEXT NOT NULL,
-    hamlet TEXT NOT NULL,
-    city TEXT NOT NULL,
-    county TEXT NOT NULL,
-    state TEXT NOT NULL,
-    country TEXT NOT NULL,
-    lat FLOAT8 NOT NULL,
-    lon FLOAT8 NOT NULL
-);
-
-CREATE TABLE stations (
-    id UUID PRIMARY KEY,
-    location_id UUID NOT NULL REFERENCES locations(id),
-    code TEXT UNIQUE NOT NULL,
-    name TEXT NOT NULL,
-    is_active BOOLEAN NOT NULL DEFAULT TRUE
-);
-*/
-
 #[derive(Deserialize)]
-pub struct CreateStationRequest {
+pub struct CreateStationReq {
     pub code: String,
     pub name: String,
     pub lat: f64,
@@ -168,34 +146,76 @@ pub struct CreateStationRequest {
 }
 
 #[derive(Deserialize)]
-pub struct OSMLocation {
-    pub display_name: String,
-    #[serde(deserialize_with = "deserialize_string_to_f64")]
-    pub lat: f64,
-    #[serde(deserialize_with = "deserialize_string_to_f64")]
-    pub lon: f64,
-}
-
-fn deserialize_string_to_f64<'de, D>(deserializer: D) -> Result<f64, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    let value = String::deserialize(deserializer)?;
-    value.parse().map_err(serde::de::Error::custom)
-}
-
-#[derive(Deserialize)]
-pub struct CreateDeviceRequest {
-    pub station_id: Uuid,
+pub struct CreateDeviceReq {
     pub serial_number: String,
     pub firmware_version: Option<String>,
 }
 
 #[derive(Serialize)]
-pub struct CreateDeviceResponse {
+pub struct CreateDeviceRes {
     pub id: Uuid,
     pub serial_number: String,
     pub api_key: String,
+}
+
+#[derive(Deserialize, Validate)]
+pub struct UpdateStationReq {
+    pub code: Option<String>,
+    pub name: Option<String>,
+    pub is_active: Option<bool>,
+    #[validate(range(min = -90.0, max = 90.0, message = "Invalid latitude"))]
+    pub lat: Option<f64>,
+    #[validate(range(min = -180.0, max = 180.0, message = "Invalid longitude"))]
+    pub lon: Option<f64>,
+}
+
+#[derive(Deserialize)]
+pub struct UpdateDeviceReq {
+    pub station_id: Option<Uuid>,
+    pub serial_number: Option<String>,
+    pub firmware_version: Option<String>,
+    pub status: Option<crate::sql_types::DeviceStatus>,
+    pub rotate_api_key: Option<bool>,
+}
+
+#[derive(Serialize)]
+pub struct UpdateDeviceRes {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub api_key: Option<String>,
+}
+
+#[derive(Deserialize, Validate)]
+pub struct DeleteAccountReq {
+    #[validate(length(min = 1, message = "Password is required"))]
+    pub password: String,
+}
+
+#[derive(Debug, Deserialize, Validate)]
+pub struct UpdateProfileReq {
+    #[validate(length(min = 1, message = "Current password is required"))]
+    pub current_password: String,
+
+    #[validate(regex(path = *USERNAME_REGEX, message = "Invalid username"))]
+    pub name: Option<String>,
+
+    #[validate(email(message = "Invalid email"))]
+    pub email: Option<String>,
+
+    #[validate(custom(function = "strong_password"))]
+    pub new_password: Option<String>,
+
+    //Error, passwords must match
+    pub confirm_new_password: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct UpdateProfileRes {
+    pub access_token: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ListStationsQuery {
+    pub search: Option<String>,
 }
 
 pub use error::AppError;

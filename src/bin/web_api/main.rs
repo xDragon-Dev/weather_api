@@ -9,7 +9,10 @@ use public::*;
 use std::env;
 use std::sync::Arc;
 
-use axum::{Router, routing::post};
+use axum::{
+    Router,
+    routing::{get, patch, post},
+};
 use pasetors::keys::{AsymmetricKeyPair, Generate};
 use sqlx::postgres::PgPoolOptions;
 
@@ -23,7 +26,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .max_connections(5)
         .connect(&database_url)
         .await
-        .expect("Pstgresql connection could not be stablished");
+        .expect("PostgreSQL connection could not be established");
 
     let kp = AsymmetricKeyPair::generate()?;
 
@@ -32,15 +35,37 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         key_pair: Arc::new(kp),
     };
 
-    let app = Router::new()
+    let auth_routes = Router::new()
         .route("/register", post(register))
-        .route("/create_user", post(create_user))
-        .route("/log_in", post(log_in))
-        .route("/weather_report", post(weather_report))
-        .route("/export_station_logs", post(export_station_logs))
-        .route("/register_log", post(register_log))
-        .route("/create_station", post(create_station))
-        .route("/create_device", post(create_device))
+        .route("/login", post(log_in));
+
+    let user_routes = Router::new()
+        .route("/", post(create_user))
+        .route("/me", patch(update_own_profile).delete(delete_own_account));
+
+    let station_routes = Router::new()
+        .route("/", get(list_stations).post(create_station))
+        .route("/nearest", get(get_nearest_station))
+        .route(
+            "/{station_id}",
+            patch(update_station).delete(delete_station),
+        )
+        .route("/{station_id}/report", get(weather_report))
+        .route("/{station_id}/logs/export", get(export_station_logs))
+        .route(
+            "/{station_id}/devices",
+            get(list_station_devices).post(create_device),
+        );
+
+    let device_routes =
+        Router::new().route("/{device_id}", patch(update_device).delete(delete_device));
+
+    let app = Router::new()
+        .nest("/auth", auth_routes)
+        .nest("/users", user_routes)
+        .nest("/stations", station_routes)
+        .nest("/devices", device_routes)
+        .route("/logs", post(register_log))
         .with_state(app_state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;

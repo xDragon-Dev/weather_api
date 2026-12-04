@@ -40,3 +40,4 @@ uuid = { version = "1.29.3", features = ["v7","serde"] }
 
 #Seions and permisions
 pasetors = "0.8.1"
+lettre = "0.11.25"
