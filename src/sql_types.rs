@@ -48,7 +48,7 @@ pub struct SQLStationSummary {
 pub struct SQLDeviceSummary {
     pub id: Uuid,
     pub serial_number: String,
-    pub firmware_version: Option<String>,
+    pub firmware_version: String,
     pub status: DeviceStatus,
     #[serde(with = "time::serde::rfc3339")]
     pub installed_at: OffsetDateTime,

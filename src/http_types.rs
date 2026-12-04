@@ -148,7 +148,7 @@ pub struct CreateStationReq {
 #[derive(Deserialize)]
 pub struct CreateDeviceReq {
     pub serial_number: String,
-    pub firmware_version: Option<String>,
+    pub firmware_version: String,
 }
 
 #[derive(Serialize)]

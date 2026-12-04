@@ -45,7 +45,7 @@ INSERT INTO devices(id, station_id, serial_number, firmware_version, api_key_has
     -- 'secret_api_key'
     '4695435252234ace63461903e4759fc86d5cb97f8b436247816a525e25767efe',
     --Es un ejemplo, no lo voy a usar
-    'retired',
+    'active',
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP
@@ -59,7 +59,7 @@ INSERT INTO devices(id, station_id, serial_number, firmware_version, api_key_has
     -- 'otra_secret_api_key'
     'f3be709a63bfdf600ffe63ef654fa4ed473bc6492f117d0d97945210ac486a92',
     --Es un ejemplo, no lo voy a usar
-    'retired',
+    'active',
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP,
     CURRENT_TIMESTAMP

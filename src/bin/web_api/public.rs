@@ -113,7 +113,7 @@ pub async fn weather_report(
     let station: SQLStation = sqlx::query_as(
         "
         SELECT 
-            s.id AS station_id,
+            s.id,
             s.code,
             s.name,
             l.addr,

@@ -25,7 +25,7 @@ CREATE TABLE devices (
     id UUID PRIMARY KEY,
     station_id UUID NOT NULL REFERENCES stations(id),
     serial_number TEXT UNIQUE NOT NULL,
-    firmware_version TEXT,
+    firmware_version TEXT NOT NULL,
     api_key_hash TEXT NOT NULL,
     status device_status NOT NULL,
     installed_at TIMESTAMPTZ NOT NULL,
