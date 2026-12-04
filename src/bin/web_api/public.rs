@@ -164,7 +164,7 @@ pub async fn weather_report(
 pub async fn export_station_logs(
     State(app_state): State<AppState>,
     Path(station_id): Path<Uuid>,
-    Json(req): Json<ExportLogsReq>,
+    Query(req): Query<ExportLogsReq>,
 ) -> Result<(StatusCode, HeaderMap, Vec<u8>), AppError> {
     let now = OffsetDateTime::now_utc();
 

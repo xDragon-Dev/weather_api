@@ -26,7 +26,7 @@
 **Para usuarios**
 - [ ] Administración de usuarios `(Usuario admin)`
   * Modificación (Completa)
-  * Creación (Completa, con permisos)
+  * Creación (Completa, con permisos) (Solo esta fué lograda)
   * Eliminación 
 - [x] Registro de usuario `(Correo de confirmación de cuenta)`
 - [x] Inicio de sesión (`Con correo o username`)
@@ -35,9 +35,10 @@
 - [ ] Recuperación de contraseña `(Este no sé cómo hacerlo)`
 
 **Utilidades**
-- [x] Descargar registros en varios formatos (`Añadir más, tal vez`)
-- [x] Reporte del clima
-- [ ] Ver registros de otros lugares (`Posible`)
+- [x] Descargar registros en varios formatos (`json, ndjson, csv`)
+- [x] Encontrar estacion mas cercana 
+- [x] Reporte del clima de una estación
+- [x] Ver registros de otros lugares (`Posible`)
 
 ---
 
@@ -57,13 +58,14 @@
 **Para usuarios especiales**
 - [ ] Modulo de administración de estaciones `(Admins)`
 - [ ] Modulo de administración de dispositivos `(Admins y Operators)`
-- [ ] Modulo de administración de usuarios avanzada `(Admins y Operators)`
+- [ ] Modulo de administración de usuarios avanzada `(Admins y Operators, crear usuario con permisos espciales, modificación y eliminación descartada)`
 
 **Utilidades**
-- [ ] Visualización en mapa geografico
-- [ ] Detección automatica de posición geografica
-- [ ] Aplicación con tema claro y oscuro
-- [ ] Interfaz en multiples idiomas
+- [ ] Visualización en mapa geografico (Olvidar)
+- [ ] Detección automatica de posición geografica (Requerido)
+- [ ] Compartir archivo (csv, json o ndjson)
+- [ ] Aplicación con tema claro y oscuro (Olvidar)
+- [ ] Interfaz en multiples idiomas (Olvidar)
 
 ---
 
@@ -71,9 +73,9 @@
 
 **Para usuarios**
 - [x] Conexión automatica
-- [ ] Envío de registros automatica (con api_key)
-- [ ] Ejecución de instruccion remota (Pitido)
+- [ ] Envío de registros automaticos (con api_key)
+- [ ] Ejecución de instruccion remota (Pitido, no viable por tiempo)
 
 
 ## **Mejoras de proyecto actual**
-- [ ] Logs de server reales con traicing
+- [ ] Logs de server reales con traicing (No viable por tiempo)
