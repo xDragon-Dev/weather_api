@@ -11,10 +11,12 @@ use std::sync::Arc;
 
 use axum::{
     Router,
+    http::{Method, header},
     routing::{get, patch, post},
 };
 use pasetors::keys::{AsymmetricKeyPair, Generate};
 use sqlx::postgres::PgPoolOptions;
+use tower_http::cors::{CorsLayer, Any};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -60,15 +62,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let device_routes =
         Router::new().route("/{device_id}", patch(update_device).delete(delete_device));
 
+    let cors = CorsLayer::new()
+        .allow_origin(Any)
+        .allow_methods([Method::GET, Method::POST, Method::PATCH, Method::DELETE, Method::OPTIONS])
+        .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION]);
+
     let app = Router::new()
         .nest("/auth", auth_routes)
         .nest("/users", user_routes)
         .nest("/stations", station_routes)
         .nest("/devices", device_routes)
         .route("/logs", post(register_log))
+        .layer(cors)
         .with_state(app_state);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+    let port = env::var("PORT").unwrap_or_else(|_| "3000".to_string());
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}")).await?;
     axum::serve(listener, app).await?;
 
     Ok(())

@@ -13,6 +13,7 @@ rand = "0.10.4"
 # http (client and server)
 axum = "0.8.9"
 reqwest = { version = "0.13.5", features = ["json"] }
+tower-http = { version = "0.7.1", features = ["cors"] }
 
 # Date and time library
 time = { version = "0.3.55", features = ["serde-human-readable","local-offset"] }
@@ -26,7 +27,7 @@ regex = "1.13.1"
 
 # Serialization/deserialization framework
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 csv = "1.4.0"
 
 # Rust SQL Toolkit
@@ -40,4 +41,3 @@ uuid = { version = "1.29.3", features = ["v7","serde"] }
 
 #Seions and permisions
 pasetors = "0.8.1"
-lettre = "0.11.25"
